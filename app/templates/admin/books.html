@@ -1,0 +1,79 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Manage Books — Admin — Himalayan Temple Books{% endblock %}
+
+{% block admin_content %}
+<div class="section-header">
+  <h1>Manage Books ({{ books|length }})</h1>
+  <a href="/admin/books/new" class="btn btn-primary btn-sm">+ Add New Book</a>
+</div>
+
+{% if books %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Cover</th>
+        <th>Title &amp; Author</th>
+        <th>Category / Temple</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for book in books %}
+      <tr>
+        <td>
+          <img
+            src="{{ book.cover_image or '/static/images/default-cover.svg' }}"
+            alt="{{ book.title }}"
+            class="table-thumb"
+          >
+        </td>
+        <td>
+          <strong><a href="/books/{{ book.slug }}">{{ book.title }}</a></strong>
+          <div class="book-meta">{{ book.author }} &middot; {{ book.language }}</div>
+          {% if book.is_featured %}
+          <span class="badge">Featured</span>
+          {% endif %}
+          {% if book.is_sample %}
+          <span class="badge badge-sample">Sample</span>
+          {% endif %}
+        </td>
+        <td>
+          {{ book.category.name }}
+          {% if book.temple %}
+          <div class="book-meta">{{ book.temple }}</div>
+          {% endif %}
+        </td>
+        <td>&#8377;{{ "%.2f"|format(book.price) }}</td>
+        <td>
+          {% if book.stock == 0 %}
+          <span class="badge badge-stock-out">0</span>
+          {% elif book.stock <= low_stock_threshold %}
+          <span class="badge badge-stock-low">{{ book.stock }}</span>
+          {% else %}
+          <span class="badge badge-stock-ok">{{ book.stock }}</span>
+          {% endif %}
+        </td>
+        <td>{{ "Active" if book.is_active else "Hidden" }}</td>
+        <td>
+          <div class="table-actions">
+            <a href="/admin/books/{{ book.id }}/edit" class="btn btn-secondary btn-sm">Edit</a>
+            <form action="/admin/books/{{ book.id }}/delete" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">No books found. <a href="/admin/books/new">Add the first book</a>.</div>
+{% endif %}
+{% endblock %}

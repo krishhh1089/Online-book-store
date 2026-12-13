@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
 from app.database import get_db
@@ -206,7 +206,7 @@ def order_confirmation(order_number: str, request: Request, db: Session = Depend
 
     order = db.scalar(
         select(Order)
-        .options(joinedload(Order.items))
+        .options(selectinload(Order.items))
         .where(Order.order_number == order_number)
     )
     if order is None:
@@ -305,7 +305,7 @@ def track_order_lookup(
 
     order = db.scalar(
         select(Order)
-        .options(joinedload(Order.items))
+        .options(selectinload(Order.items))
         .where(
             func.upper(Order.order_number) == cleaned_order_no,
             Order.phone == normalized_phone,

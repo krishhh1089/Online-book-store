@@ -11,7 +11,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.config import get_settings
 from app.database import SessionLocal, get_db, init_db
 from app.models import Book, Category, Order
-from app.routers import cart, catalogue, checkout
+from app.routers import admin, cart, catalogue, checkout
 from app.seed import seed_database
 
 
@@ -50,6 +50,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 app.include_router(catalogue.router)
 app.include_router(cart.router)
 app.include_router(checkout.router)
+app.include_router(admin.router)
 
 
 @app.get("/health")

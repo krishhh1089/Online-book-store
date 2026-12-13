@@ -1,0 +1,126 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Admin Dashboard — Himalayan Temple Books{% endblock %}
+
+{% block admin_content %}
+<div class="section-header">
+  <h1>Store Dashboard</h1>
+  <a href="/admin/books/new" class="btn btn-primary btn-sm">+ Add New Book</a>
+</div>
+
+<section aria-labelledby="sales-heading">
+  <h2 id="sales-heading" style="font-size: 1.15rem; margin-bottom: 0.75rem;">Sales Summary</h2>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <span class="stat-label">Active Orders</span>
+      <strong class="stat-value">{{ summary.active_orders }}</strong>
+      <small class="book-meta">{{ summary.cancelled_orders }} cancelled</small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Active Order Value</span>
+      <strong class="stat-value">&#8377;{{ "%.2f"|format(summary.active_revenue) }}</strong>
+      <small class="book-meta">Excludes cancelled orders</small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Confirmed Revenue</span>
+      <strong class="stat-value">&#8377;{{ "%.2f"|format(summary.confirmed_revenue) }}</strong>
+      <small class="book-meta">Paid, shipped &amp; delivered</small>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Awaiting Payment</span>
+      <strong class="stat-value">&#8377;{{ "%.2f"|format(summary.pending_revenue) }}</strong>
+      <small class="book-meta">{{ summary.status_counts["placed"] }} placed orders</small>
+    </div>
+  </div>
+
+  <div class="status-pill-row">
+    {% for status_name, count in summary.status_counts.items() %}
+    <a href="/admin/orders?status={{ status_name }}" class="badge status-badge status-{{ status_name }}">
+      {{ status_name|title }}: {{ count }}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section style="margin-top: 1.75rem;" aria-labelledby="low-stock-heading">
+  <div class="section-header">
+    <h2 id="low-stock-heading">Low-Stock Books (&le; {{ low_stock_threshold }})</h2>
+    <a href="/admin/books" class="section-link">Manage all books &rarr;</a>
+  </div>
+
+  {% if low_stock_books %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Temple</th>
+          <th>Stock</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in low_stock_books %}
+        <tr>
+          <td><strong>{{ book.title }}</strong></td>
+          <td>{{ book.category.name }}</td>
+          <td>{{ book.temple or "—" }}</td>
+          <td>
+            {% if book.stock == 0 %}
+            <span class="badge badge-stock-out">0 (Out)</span>
+            {% else %}
+            <span class="badge badge-stock-low">{{ book.stock }} left</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="/admin/books/{{ book.id }}/edit" class="btn btn-secondary btn-sm">Restock / Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="alert alert-success">All active books are well stocked above {{ low_stock_threshold }} copies.</div>
+  {% endif %}
+</section>
+
+<section style="margin-top: 1.75rem;" aria-labelledby="recent-orders-heading">
+  <div class="section-header">
+    <h2 id="recent-orders-heading">Recent Orders</h2>
+    <a href="/admin/orders" class="section-link">View all orders &rarr;</a>
+  </div>
+
+  {% if recent_orders %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Payment</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td><strong>{{ order.order_number }}</strong></td>
+          <td>{{ order.customer_name }}<br><small class="book-meta">{{ order.phone }}</small></td>
+          <td>{{ order.payment_method|upper }}</td>
+          <td>&#8377;{{ "%.2f"|format(order.total_amount) }}</td>
+          <td><span class="badge status-badge status-{{ order.status }}">{{ order.status|title }}</span></td>
+          <td><a href="/admin/orders/{{ order.id }}" class="btn btn-secondary btn-sm">Manage</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">No orders have been placed yet.</div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Manage Orders — Admin — Himalayan Temple Books{% endblock %}
+
+{% block admin_content %}
+<div class="section-header">
+  <h1>Customer Orders ({{ orders|length }})</h1>
+</div>
+
+<div class="status-pill-row" style="margin-bottom: 1rem;">
+  <a href="/admin/orders" class="badge {% if not selected_status %}badge-active-tab{% endif %}">All</a>
+  {% for st in statuses %}
+  <a
+    href="/admin/orders?status={{ st }}"
+    class="badge status-badge status-{{ st }} {% if selected_status == st %}badge-active-tab{% endif %}"
+  >
+    {{ st|title }}
+  </a>
+  {% endfor %}
+</div>
+
+{% if orders %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Order #</th>
+        <th>Customer</th>
+        <th>Items</th>
+        <th>Payment</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Placed</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td><strong>{{ order.order_number }}</strong></td>
+        <td>
+          {{ order.customer_name }}
+          <div class="book-meta">{{ order.phone }} &middot; PIN {{ order.pin_code }}</div>
+        </td>
+        <td>{{ order.items|length }} {{ "title" if order.items|length == 1 else "titles" }}</td>
+        <td>{{ order.payment_method|upper }}</td>
+        <td>&#8377;{{ "%.2f"|format(order.total_amount) }}</td>
+        <td>
+          <span class="badge status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+        </td>
+        <td>{{ order.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td><a href="/admin/orders/{{ order.id }}" class="btn btn-secondary btn-sm">View / Update</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">No orders found for this filter.</div>
+{% endif %}
+{% endblock %}

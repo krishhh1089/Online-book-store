@@ -1,0 +1,80 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Order {{ order.order_number }} — Admin — Himalayan Temple Books{% endblock %}
+
+{% block admin_content %}
+<div class="section-header">
+  <h1>Order {{ order.order_number }}</h1>
+  <a href="/admin/orders" class="section-link">&larr; All Orders</a>
+</div>
+
+<div class="cart-layout">
+  <section class="panel-card">
+    <div class="section-header" style="margin-bottom: 0.75rem;">
+      <h2>Customer &amp; Delivery</h2>
+      <span class="badge status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+    </div>
+
+    <dl class="detail-specs">
+      <dt>Customer Name</dt>
+      <dd>{{ order.customer_name }}</dd>
+      <dt>Phone</dt>
+      <dd>{{ order.phone }}</dd>
+      <dt>Address</dt>
+      <dd>{{ order.address }}</dd>
+      <dt>PIN Code</dt>
+      <dd>{{ order.pin_code }}</dd>
+      <dt>Payment Method</dt>
+      <dd>{{ "Cash on Delivery" if order.payment_method == "cod" else "UPI (Manual Confirmation)" }}</dd>
+      <dt>Placed On</dt>
+      <dd>{{ order.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</dd>
+      <dt>Stock Restored</dt>
+      <dd>{{ "Yes" if order.stock_restored else "No" }}</dd>
+    </dl>
+
+    <h3>Line Items</h3>
+    <ul class="summary-list">
+      {% for item in order.items %}
+      <li>
+        <span>{{ item.book_title }} &times; {{ item.quantity }} (&#8377;{{ "%.2f"|format(item.unit_price) }})</span>
+        <strong>&#8377;{{ "%.2f"|format(item.subtotal) }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    <dl class="summary-totals">
+      <dt>Order Total</dt>
+      <dd class="detail-price" style="font-size: 1.3rem;">&#8377;{{ "%.2f"|format(order.total_amount) }}</dd>
+    </dl>
+  </section>
+
+  <aside class="summary-card">
+    <h2>Update Status</h2>
+    <p class="book-meta">
+      Cancelling an order automatically restores book stock once.
+      {% if order.payment_method == "upi" and order.status == "placed" %}
+      Mark as <strong>Paid</strong> after confirming UPI receipt.
+      {% endif %}
+    </p>
+
+    <form action="/admin/orders/{{ order.id }}/status" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+
+      <div class="form-group">
+        <label for="status">Order Status</label>
+        <select id="status" name="status" class="form-control">
+          {% for st in statuses %}
+          <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="admin_notes">Admin Notes (optional, e.g. UPI ref)</label>
+        <textarea id="admin_notes" name="admin_notes" rows="3" class="form-control">{{ order.admin_notes or "" }}</textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Save Status</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

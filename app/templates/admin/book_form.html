@@ -1,0 +1,170 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}{{ "Edit Book" if book else "Add Book" }} — Admin — Himalayan Temple Books{% endblock %}
+
+{% block admin_content %}
+<div class="section-header">
+  <h1>{{ "Edit Book" if book else "Add New Book" }}</h1>
+  <a href="/admin/books" class="section-link">&larr; Back to Books</a>
+</div>
+
+{% if errors %}
+<div class="alert alert-danger" role="alert">
+  <strong>Please correct the following:</strong>
+  <ul style="margin: 0.4rem 0 0 1.2rem; padding: 0;">
+    {% for err in errors %}
+    <li>{{ err }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="panel-card" style="max-width: 760px;">
+  <form
+    action="{{ '/admin/books/' ~ book.id ~ '/edit' if book else '/admin/books/new' }}"
+    method="post"
+    enctype="multipart/form-data"
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+
+    <div class="form-group">
+      <label for="title">Book Title</label>
+      <input
+        id="title"
+        name="title"
+        type="text"
+        class="form-control"
+        value="{{ form_data.title }}"
+        required
+      >
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label for="author">Author</label>
+        <input
+          id="author"
+          name="author"
+          type="text"
+          class="form-control"
+          value="{{ form_data.author }}"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="temple">Temple Focus (optional)</label>
+        <input
+          id="temple"
+          name="temple"
+          type="text"
+          class="form-control"
+          value="{{ form_data.temple }}"
+          placeholder="e.g. Pashupatinath Temple"
+        >
+      </div>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id" class="form-control" required>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if form_data.category_id == (cat.id|string) %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="language">Language</label>
+        <input
+          id="language"
+          name="language"
+          type="text"
+          class="form-control"
+          value="{{ form_data.language }}"
+          placeholder="English, Sanskrit, Nepali, Hindi"
+          required
+        >
+      </div>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label for="price">Price (&#8377;)</label>
+        <input
+          id="price"
+          name="price"
+          type="number"
+          step="0.01"
+          min="0"
+          class="form-control"
+          value="{{ form_data.price }}"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="stock">Stock Quantity</label>
+        <input
+          id="stock"
+          name="stock"
+          type="number"
+          min="0"
+          step="1"
+          class="form-control"
+          value="{{ form_data.stock }}"
+          required
+        >
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea
+        id="description"
+        name="description"
+        rows="5"
+        class="form-control"
+        required
+      >{{ form_data.description }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="cover_file">Cover Image (JPG, PNG, or WEBP, max 5 MB)</label>
+      {% if book and book.cover_image %}
+      <div style="margin-bottom: 0.65rem;">
+        <img src="{{ book.cover_image }}" alt="Current cover" class="table-thumb" style="width: 90px; height: auto;">
+        <label class="checkbox-label" style="margin-top: 0.4rem;">
+          <input type="checkbox" name="remove_cover" value="1">
+          Remove current cover image
+        </label>
+      </div>
+      {% endif %}
+      <input id="cover_file" name="cover_file" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="form-control">
+    </div>
+
+    <div class="checkbox-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_featured" value="1" {% if form_data.is_featured %}checked{% endif %}>
+        Feature on Home Page
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_active" value="1" {% if form_data.is_active %}checked{% endif %}>
+        Active in Storefront
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" name="is_sample" value="1" {% if form_data.is_sample %}checked{% endif %}>
+        Mark as Sample Data
+      </label>
+    </div>
+
+    <div class="filter-actions" style="margin-top: 1.25rem;">
+      <button type="submit" class="btn btn-primary">{{ "Save Changes" if book else "Create Book" }}</button>
+      <a href="/admin/books" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
