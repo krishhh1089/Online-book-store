@@ -104,3 +104,16 @@ pytest -v
    uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
    ```
    *(Note: the built-in in-memory rate limiter is per-worker process; for multi-worker deployments behind Nginx, also configure `limit_req` at the reverse proxy level.)*
+
+## Live Customer Support Chat
+
+- **Customer Widget**: Floating support chat button on all storefront pages (`app/static/js/chat_widget.js` + `app/templates/base.html`) using the native browser `WebSocket` API. Collects name and email for guests, auto-fills session-identified customers, and shows connection status, unread badge, typing indicators, and persisted message history.
+- **Admin Support Dashboard (`/admin/chat`)**: Real-time two-pane console (`app/templates/admin/chat.html` + `app/static/js/admin_chat.js`) protected by existing admin session authentication, supporting live conversation list updates, unread counters, agent assignment, and closing/reopening threads.
+- **Database Tables**: `chat_conversations`, `chat_messages`, and `chat_participants` in `app/models.py`.
+- **Chat Endpoints**:
+  - `POST /chat/conversations`
+  - `GET /chat/conversations/{conversation_id}/messages`
+  - `WebSocket /ws/customer/{conversation_id}`
+  - `WebSocket /ws/agent/{conversation_id}`
+  - `WebSocket /ws/admin/lobby`
+  - `GET /admin/chat`, `POST /admin/chat/{conversation_id}/assign`, `POST /admin/chat/{conversation_id}/status`

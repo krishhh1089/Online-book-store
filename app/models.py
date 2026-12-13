@@ -11,6 +11,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -183,3 +184,151 @@ class OrderItem(Base):
 
     def __repr__(self) -> str:
         return f"<OrderItem id={self.id} book={self.book_title!r} qty={self.quantity}>"
+
+
+CHAT_CONVERSATION_STATUSES = ("open", "closed")
+CHAT_SENDER_TYPES = ("customer", "agent", "system")
+CHAT_PARTICIPANT_ROLES = ("customer", "agent")
+
+
+class ChatConversation(Base):
+    """Customer support conversation thread."""
+
+    __tablename__ = "chat_conversations"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('open', 'closed')",
+            name="ck_chat_conversations_status",
+        ),
+        CheckConstraint(
+            "unread_customer_count >= 0",
+            name="ck_chat_conversations_unread_customer",
+        ),
+        CheckConstraint(
+            "unread_admin_count >= 0",
+            name="ck_chat_conversations_unread_admin",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    customer_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    customer_email: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    session_token: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="open", index=True)
+    assigned_agent: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    unread_customer_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    unread_admin_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_message_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        index=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        onupdate=utc_now,
+    )
+
+    messages: Mapped[list["ChatMessage"]] = relationship(
+        "ChatMessage",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+        order_by="ChatMessage.id.asc()",
+    )
+    participants: Mapped[list["ChatParticipant"]] = relationship(
+        "ChatParticipant",
+        back_populates="conversation",
+        cascade="all, delete-orphan",
+    )
+
+    def __repr__(self) -> str:
+        return f"<ChatConversation id={self.id} status={self.status!r}>"
+
+
+class ChatMessage(Base):
+    """Persisted chat message belonging to a support conversation."""
+
+    __tablename__ = "chat_messages"
+    __table_args__ = (
+        CheckConstraint(
+            "sender_type IN ('customer', 'agent', 'system')",
+            name="ck_chat_messages_sender_type",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    conversation_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("chat_conversations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    sender_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    sender_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    is_read: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        index=True,
+    )
+
+    conversation: Mapped[ChatConversation] = relationship(
+        "ChatConversation",
+        back_populates="messages",
+    )
+
+    def __repr__(self) -> str:
+        return f"<ChatMessage id={self.id} conv={self.conversation_id} sender={self.sender_type!r}>"
+
+
+class ChatParticipant(Base):
+    """Participant record tracking customers and assigned support agents in a conversation."""
+
+    __tablename__ = "chat_participants"
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('customer', 'agent')",
+            name="ck_chat_participants_role",
+        ),
+        UniqueConstraint(
+            "conversation_id",
+            "role",
+            "identifier",
+            name="uq_chat_participants_conv_role_id",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    conversation_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("chat_conversations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    identifier: Mapped[str] = mapped_column(String(150), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    conversation: Mapped[ChatConversation] = relationship(
+        "ChatConversation",
+        back_populates="participants",
+    )

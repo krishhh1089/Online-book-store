@@ -7,6 +7,7 @@
     <a href="/admin/books" class="{% if admin_tab == 'books' %}active{% endif %}">Books</a>
     <a href="/admin/books/new" class="{% if admin_tab == 'new_book' %}active{% endif %}">+ Add Book</a>
     <a href="/admin/orders" class="{% if admin_tab == 'orders' %}active{% endif %}">Orders</a>
+    <a href="/admin/chat" class="{% if admin_tab == 'chat' %}active{% endif %}">Support Chat</a>
   </nav>
   <form action="/admin/logout" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">

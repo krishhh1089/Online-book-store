@@ -187,6 +187,10 @@ def submit_checkout(
 
     request.session["cart"] = {}
     request.session["last_order_number"] = order.order_number
+    request.session["customer_profile"] = {
+        "name": order.customer_name,
+        "phone": order.phone,
+    }
     return RedirectResponse(
         url=f"/checkout/confirmation/{order.order_number}",
         status_code=303,

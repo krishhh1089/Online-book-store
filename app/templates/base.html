@@ -66,5 +66,67 @@
       </div>
     </div>
   </footer>
+
+  {% if active_nav != 'admin' %}
+  <div id="htb-chat-widget" class="chat-widget">
+    <button
+      id="htb-chat-toggle"
+      type="button"
+      class="chat-fab"
+      aria-expanded="false"
+      aria-controls="htb-chat-panel"
+    >
+      <span>Support Chat</span>
+      <span id="htb-chat-unread" class="chat-unread-badge" hidden>0</span>
+    </button>
+
+    <section id="htb-chat-panel" class="chat-panel" aria-label="Customer support chat" hidden>
+      <header class="chat-panel-header">
+        <div>
+          <strong>Temple Books Support</strong>
+          <span id="htb-chat-conn" class="chat-conn-pill">Ready</span>
+        </div>
+        <button id="htb-chat-close" type="button" class="chat-close-btn" aria-label="Close chat">&times;</button>
+      </header>
+
+      <form id="htb-prechat-form" class="chat-prechat">
+        <p class="book-meta" style="margin-top: 0;">
+          Ask about scriptures, temple guides, or your order.
+        </p>
+        <div id="htb-prechat-error" class="alert alert-danger" style="padding: 0.45rem 0.65rem;" hidden></div>
+        <div class="form-group">
+          <label for="htb-chat-name">Your Name</label>
+          <input id="htb-chat-name" type="text" class="form-control" maxlength="120" required>
+        </div>
+        <div class="form-group">
+          <label for="htb-chat-email">Email Address</label>
+          <input id="htb-chat-email" type="email" class="form-control" maxlength="255" placeholder="you@example.com" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Start Chat</button>
+      </form>
+
+      <div id="htb-chat-thread" class="chat-thread" hidden>
+        <div id="htb-chat-messages" class="chat-messages"></div>
+        <div id="htb-chat-typing" class="chat-typing" hidden></div>
+        <div id="htb-chat-closed" class="alert alert-info" style="margin: 0.4rem 0.75rem; padding: 0.45rem 0.65rem;" hidden>
+          This conversation has been closed by support.
+        </div>
+        <form id="htb-chat-msg-form" class="chat-reply-form">
+          <input
+            id="htb-chat-input"
+            type="text"
+            class="form-control"
+            placeholder="Write a message..."
+            maxlength="2000"
+            autocomplete="off"
+            required
+          >
+          <button type="submit" class="btn btn-primary btn-sm">Send</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <script src="/static/js/chat_widget.js" defer></script>
+  {% endif %}
 </body>
 </html>

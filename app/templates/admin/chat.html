@@ -1,0 +1,77 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Support Chat — Admin — Himalayan Temple Books{% endblock %}
+
+{% block admin_content %}
+<div class="section-header">
+  <h1>Live Customer Support Chat</h1>
+  <span class="book-meta">Signed in as <strong>{{ admin_username }}</strong></span>
+</div>
+
+<div
+  id="admin-chat-root"
+  class="admin-chat-layout"
+  data-csrf="{{ csrf_token(request) }}"
+  data-conversations='{{ conversations | tojson }}'
+>
+  <aside class="admin-conv-sidebar" aria-label="Customer conversations">
+    <div class="admin-conv-sidebar-head">
+      <strong>Conversations</strong>
+    </div>
+    <div id="admin-conv-list" class="admin-conv-list"></div>
+  </aside>
+
+  <section class="admin-chat-main" aria-label="Selected conversation">
+    <div id="admin-chat-empty" class="empty-state" style="margin: 1.5rem;">
+      Select a customer conversation on the left to view messages and reply in real time.
+    </div>
+
+    <div id="admin-chat-active" class="admin-chat-active" hidden>
+      <div class="admin-chat-header">
+        <div>
+          <h2 id="admin-cust-name" style="margin-bottom: 0.15rem; font-size: 1.15rem;">Customer</h2>
+          <div id="admin-cust-email" class="book-meta"></div>
+        </div>
+        <div class="admin-chat-controls">
+          <span id="admin-conv-status" class="badge badge-stock-ok">Open</span>
+          <span id="admin-ws-status" class="chat-conn-pill conn-warn">Connecting...</span>
+          <button id="admin-toggle-status-btn" type="button" class="btn btn-secondary btn-sm">
+            Close Conversation
+          </button>
+        </div>
+      </div>
+
+      <form id="admin-assign-form" class="admin-assign-bar">
+        <label for="admin-agent-input" class="book-meta"><strong>Assigned Agent:</strong></label>
+        <input
+          id="admin-agent-input"
+          type="text"
+          class="form-control"
+          placeholder="Agent name (e.g. {{ admin_username }})"
+          style="max-width: 220px;"
+          required
+        >
+        <button type="submit" class="btn btn-secondary btn-sm">Assign</button>
+      </form>
+
+      <div id="admin-chat-messages" class="chat-messages admin-chat-messages"></div>
+      <div id="admin-chat-typing" class="chat-typing" hidden></div>
+
+      <form id="admin-reply-form" class="chat-reply-form">
+        <input
+          id="admin-reply-input"
+          type="text"
+          class="form-control"
+          placeholder="Type your reply to the customer..."
+          maxlength="2000"
+          autocomplete="off"
+          required
+        >
+        <button type="submit" class="btn btn-primary">Send Reply</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<script src="/static/js/admin_chat.js" defer></script>
+{% endblock %}
