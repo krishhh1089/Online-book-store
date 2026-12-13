@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found — Himalayan Temple Books{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="padding: 3rem 1.25rem;">
+  <h1>404 — Book or Page Not Found</h1>
+  <p>{{ message | default("We could not find the sacred edition or page you were looking for.") }}</p>
+  <div class="hero-actions" style="justify-content: center; margin-top: 1rem;">
+    <a href="/" class="btn btn-primary">Return Home</a>
+    <a href="/books" class="btn btn-secondary">Browse Catalogue</a>
+  </div>
+</div>
+{% endblock %}

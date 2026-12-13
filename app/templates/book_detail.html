@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} — Himalayan Temple Books{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="/">Home</a>
+  <span>/</span>
+  <a href="/books?category={{ book.category.slug }}">{{ book.category.name }}</a>
+  <span>/</span>
+  <span>{{ book.title }}</span>
+</nav>
+
+<article class="book-detail-card">
+  <div class="book-detail-cover">
+    <img
+      src="{{ book.cover_image or '/static/images/default-cover.svg' }}"
+      alt="Cover of {{ book.title }}"
+    >
+  </div>
+
+  <div class="book-detail-info">
+    <div class="book-badges" style="margin-bottom: 0.6rem;">
+      <span class="badge">{{ book.category.name }}</span>
+      <span class="badge">{{ book.language }}</span>
+      {% if book.is_sample %}
+      <span class="badge badge-sample">Sample Data</span>
+      {% endif %}
+    </div>
+
+    <h1>{{ book.title }}</h1>
+    <p class="book-meta" style="font-size: 1rem;">By <strong>{{ book.author }}</strong></p>
+
+    <div class="detail-price-box">
+      <span class="detail-price">&#8377;{{ "%.2f"|format(book.price) }}</span>
+      {% if book.stock > low_stock_threshold %}
+      <span class="badge badge-stock-ok">In stock ({{ book.stock }} available)</span>
+      {% elif book.stock > 0 %}
+      <span class="badge badge-stock-low">Low stock (only {{ book.stock }} left)</span>
+      {% else %}
+      <span class="badge badge-stock-out">Out of stock</span>
+      {% endif %}
+    </div>
+
+    <dl class="detail-specs">
+      <dt>Category</dt>
+      <dd><a href="/books?category={{ book.category.slug }}">{{ book.category.name }}</a></dd>
+      {% if book.temple %}
+      <dt>Temple Focus</dt>
+      <dd><a href="/books?q={{ book.temple|urlencode }}">{{ book.temple }}</a></dd>
+      {% endif %}
+      <dt>Language</dt>
+      <dd><a href="/books?language={{ book.language|urlencode }}">{{ book.language }}</a></dd>
+      <dt>Availability</dt>
+      <dd>{{ book.stock }} {{ "copy" if book.stock == 1 else "copies" }} in stock</dd>
+    </dl>
+
+    <div class="book-description">
+      <h2>About this book</h2>
+      <p>{{ book.description }}</p>
+    </div>
+
+    {% block purchase_actions %}
+    <div class="purchase-box">
+      {% if book.stock > 0 %}
+      <form action="/cart/add" method="post" class="add-to-cart-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <input type="hidden" name="book_id" value="{{ book.id }}">
+        <input type="hidden" name="next_url" value="/cart">
+        <div class="qty-picker">
+          <label for="quantity">Quantity</label>
+          <input
+            id="quantity"
+            name="quantity"
+            type="number"
+            min="1"
+            max="{{ book.stock }}"
+            value="1"
+            class="form-control qty-input"
+            required
+          >
+        </div>
+        <button type="submit" class="btn btn-primary">Add to Cart</button>
+      </form>
+      {% else %}
+      <div class="alert alert-warning" style="margin-bottom: 0;">
+        This edition is currently out of stock. Check back soon or explore similar titles below.
+      </div>
+      {% endif %}
+    </div>
+    {% endblock %}
+  </div>
+</article>
+
+{% if related_books %}
+<section aria-labelledby="related-heading">
+  <div class="section-header">
+    <h2 id="related-heading">Related Sacred Books</h2>
+    <a href="/books?category={{ book.category.slug }}" class="section-link">More in {{ book.category.name }} &rarr;</a>
+  </div>
+  <div class="book-grid">
+    {% for rel in related_books %}
+    <article class="book-card">
+      <a href="/books/{{ rel.slug }}" class="book-cover-link">
+        <img
+          src="{{ rel.cover_image or '/static/images/default-cover.svg' }}"
+          alt="Cover of {{ rel.title }}"
+          class="book-cover-img"
+        >
+      </a>
+      <div class="book-card-body">
+        <div class="book-badges">
+          <span class="badge">{{ rel.category.name }}</span>
+          <span class="badge">{{ rel.language }}</span>
+        </div>
+        <h3 class="book-title"><a href="/books/{{ rel.slug }}">{{ rel.title }}</a></h3>
+        <p class="book-meta">By {{ rel.author }}</p>
+        <div class="book-card-footer">
+          <span class="price-tag">&#8377;{{ "%.2f"|format(rel.price) }}</span>
+          <a href="/books/{{ rel.slug }}" class="btn btn-secondary btn-sm">View</a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

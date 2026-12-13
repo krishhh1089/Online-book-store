@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Himalayan Temple Books — Sacred &amp; Temple Bookstore{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <span class="hero-eyebrow">Temple-Centred Sacred Library</span>
+  <h1>Discover Scriptures, Temple Histories &amp; Himalayan Pilgrimage Guides</h1>
+  <p>
+    Curated editions devoted to Pashupatinath, Kedarnath, Muktinath, Badrinath, Swayambhunath,
+    and the living heritage of Himalayan shrines.
+  </p>
+  <div class="hero-actions">
+    <a href="/books" class="btn btn-primary">Browse All Books</a>
+    <a href="/books?category=temples" class="btn btn-secondary">Explore Temple Books</a>
+  </div>
+</section>
+
+<section aria-labelledby="categories-heading">
+  <div class="section-header">
+    <h2 id="categories-heading">Browse by Category</h2>
+    <a href="/books" class="section-link">View full catalogue &rarr;</a>
+  </div>
+
+  <div class="category-grid">
+    {% for item in categories_with_counts %}
+    <a href="/books?category={{ item.category.slug }}" class="category-card">
+      <div>
+        <h3>{{ item.category.name }}</h3>
+        <p>{{ item.category.description }}</p>
+      </div>
+      <span class="category-count">
+        {{ item.book_count }} {{ "book" if item.book_count == 1 else "books" }}
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="featured-heading">
+  <div class="section-header">
+    <h2 id="featured-heading">Featured Books</h2>
+    <a href="/books" class="section-link">See all &rarr;</a>
+  </div>
+
+  {% if has_sample_books %}
+  <div class="alert alert-info">
+    <strong>Note:</strong> Entries marked with the <em>Sample</em> badge are sample catalogue items provided for demonstration.
+  </div>
+  {% endif %}
+
+  {% if featured_books %}
+  <div class="book-grid">
+    {% for book in featured_books %}
+    <article class="book-card">
+      <a href="/books/{{ book.slug }}" class="book-cover-link">
+        <img
+          src="{{ book.cover_image or '/static/images/default-cover.svg' }}"
+          alt="Cover of {{ book.title }}"
+          class="book-cover-img"
+        >
+      </a>
+      <div class="book-card-body">
+        <div class="book-badges">
+          <span class="badge">{{ book.category.name }}</span>
+          <span class="badge">{{ book.language }}</span>
+          {% if book.is_sample %}
+          <span class="badge badge-sample">Sample</span>
+          {% endif %}
+        </div>
+        <h3 class="book-title">
+          <a href="/books/{{ book.slug }}">{{ book.title }}</a>
+        </h3>
+        <p class="book-meta">By {{ book.author }}</p>
+        {% if book.temple %}
+        <p class="book-temple">Temple: {{ book.temple }}</p>
+        {% endif %}
+        <div class="book-card-footer">
+          <span class="price-tag">&#8377;{{ "%.2f"|format(book.price) }}</span>
+          {% if book.stock > low_stock_threshold %}
+          <span class="badge badge-stock-ok">In stock</span>
+          {% elif book.stock > 0 %}
+          <span class="badge badge-stock-low">Only {{ book.stock }} left</span>
+          {% else %}
+          <span class="badge badge-stock-out">Out of stock</span>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No featured books are currently listed. <a href="/books">Browse the full catalogue</a>.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

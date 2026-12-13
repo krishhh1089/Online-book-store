@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Catalogue — Himalayan Temple Books{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Book Catalogue</h1>
+  {% if selected_category %}
+  <span class="badge">{{ selected_category.name }}</span>
+  {% endif %}
+</div>
+
+{% if filter_error %}
+<div class="alert alert-warning" role="alert">
+  {{ filter_error }}
+</div>
+{% endif %}
+
+<div class="catalogue-layout">
+  <aside class="filter-panel" aria-label="Search and filter books">
+    <h2>Search &amp; Filter</h2>
+    <form action="/books" method="get">
+      <div class="form-group">
+        <label for="q">Title, Author, or Temple</label>
+        <input
+          id="q"
+          name="q"
+          type="text"
+          class="form-control"
+          value="{{ filters.q }}"
+          placeholder="e.g. Pashupatinath, Kedarnath"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category" class="form-control">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="language">Language</label>
+        <select id="language" name="language" class="form-control">
+          <option value="">All Languages</option>
+          {% for lang in languages %}
+          <option value="{{ lang }}" {% if filters.language == lang %}selected{% endif %}>
+            {{ lang }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Price Range (&#8377;)</label>
+        <div class="price-row">
+          <input
+            type="number"
+            name="min_price"
+            step="1"
+            min="0"
+            class="form-control"
+            value="{{ filters.min_price }}"
+            placeholder="Min"
+            aria-label="Minimum price"
+          >
+          <input
+            type="number"
+            name="max_price"
+            step="1"
+            min="0"
+            class="form-control"
+            value="{{ filters.max_price }}"
+            placeholder="Max"
+            aria-label="Maximum price"
+          >
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+        <a href="/books" class="btn btn-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+  </aside>
+
+  <section aria-label="Catalogue results">
+    <div class="results-bar">
+      <span>
+        Showing <strong>{{ books|length }}</strong> {{ "book" if books|length == 1 else "books" }}
+        {% if filters.q %} matching &ldquo;{{ filters.q }}&rdquo;{% endif %}
+      </span>
+    </div>
+
+    {% if books %}
+    <div class="book-grid">
+      {% for book in books %}
+      <article class="book-card">
+        <a href="/books/{{ book.slug }}" class="book-cover-link">
+          <img
+            src="{{ book.cover_image or '/static/images/default-cover.svg' }}"
+            alt="Cover of {{ book.title }}"
+            class="book-cover-img"
+          >
+        </a>
+        <div class="book-card-body">
+          <div class="book-badges">
+            <span class="badge">{{ book.category.name }}</span>
+            <span class="badge">{{ book.language }}</span>
+            {% if book.is_sample %}
+            <span class="badge badge-sample">Sample</span>
+            {% endif %}
+          </div>
+          <h2 class="book-title">
+            <a href="/books/{{ book.slug }}">{{ book.title }}</a>
+          </h2>
+          <p class="book-meta">By {{ book.author }}</p>
+          {% if book.temple %}
+          <p class="book-temple">Temple: {{ book.temple }}</p>
+          {% endif %}
+          <div class="book-card-footer">
+            <span class="price-tag">&#8377;{{ "%.2f"|format(book.price) }}</span>
+            {% if book.stock > low_stock_threshold %}
+            <span class="badge badge-stock-ok">In stock</span>
+            {% elif book.stock > 0 %}
+            <span class="badge badge-stock-low">Only {{ book.stock }} left</span>
+            {% else %}
+            <span class="badge badge-stock-out">Out of stock</span>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>No books matched your current search or filters.</p>
+      <a href="/books" class="btn btn-secondary btn-sm">Clear all filters</a>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

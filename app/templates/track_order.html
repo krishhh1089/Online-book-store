@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Track Your Order — Himalayan Temple Books{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Track Your Order</h1>
+</div>
+
+<div class="track-layout">
+  <section class="panel-card">
+    <h2>Order Lookup</h2>
+    <p class="book-meta">Enter the order number and phone number used at checkout.</p>
+
+    {% if error %}
+    <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form action="/track" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+
+      <div class="form-group">
+        <label for="order_number">Order Number</label>
+        <input
+          id="order_number"
+          name="order_number"
+          type="text"
+          class="form-control"
+          value="{{ order_number_input }}"
+          placeholder="e.g. HTB-20261213-A1B2C3"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input
+          id="phone"
+          name="phone"
+          type="tel"
+          class="form-control"
+          value="{{ phone_input }}"
+          placeholder="Phone number entered at checkout"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary">Check Status</button>
+    </form>
+  </section>
+
+  {% if order %}
+  <section class="panel-card">
+    <div class="section-header" style="margin-bottom: 0.75rem;">
+      <h2>Order {{ order.order_number }}</h2>
+      <span class="badge status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+    </div>
+
+    <dl class="detail-specs">
+      <dt>Customer</dt>
+      <dd>{{ order.customer_name }}</dd>
+      <dt>Placed On</dt>
+      <dd>{{ order.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</dd>
+      <dt>Payment</dt>
+      <dd>{{ "Cash on Delivery" if order.payment_method == "cod" else "UPI (Manual Confirmation)" }}</dd>
+      <dt>Total</dt>
+      <dd><strong>&#8377;{{ "%.2f"|format(order.total_amount) }}</strong></dd>
+      <dt>Delivery PIN</dt>
+      <dd>{{ order.pin_code }}</dd>
+    </dl>
+
+    {% if order.payment_method == "upi" and order.status == "placed" %}
+    <div class="upi-box">
+      <h3>Awaiting UPI Payment Confirmation</h3>
+      <p>
+        Transfer <strong>&#8377;{{ "%.2f"|format(order.total_amount) }}</strong> to
+        <code>{{ upi_id }}</code> ({{ upi_payee_name }}) with reference <code>{{ order.order_number }}</code>.
+      </p>
+    </div>
+    {% endif %}
+
+    <h3>Books in this Order</h3>
+    <ul class="summary-list">
+      {% for item in order.items %}
+      <li>
+        <span>{{ item.book_title }} &times; {{ item.quantity }}</span>
+        <strong>&#8377;{{ "%.2f"|format(item.subtotal) }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

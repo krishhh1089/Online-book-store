@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart — Himalayan Temple Books{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <h1>Your Book Cart</h1>
+  <a href="/books" class="section-link">Continue browsing &rarr;</a>
+</div>
+
+{% if cart_items %}
+<div class="cart-layout">
+  <div class="cart-list">
+    {% for item in cart_items %}
+    <article class="cart-item-card">
+      {% if item.book %}
+      <a href="/books/{{ item.book.slug }}" class="cart-thumb">
+        <img
+          src="{{ item.book.cover_image or '/static/images/default-cover.svg' }}"
+          alt="Cover of {{ item.book.title }}"
+        >
+      </a>
+      <div class="cart-item-info">
+        <h2 class="book-title">
+          <a href="/books/{{ item.book.slug }}">{{ item.book.title }}</a>
+        </h2>
+        <p class="book-meta">By {{ item.book.author }} &middot; {{ item.book.language }}</p>
+        <p class="price-tag" style="margin: 0.35rem 0;">&#8377;{{ "%.2f"|format(item.book.price) }} each</p>
+
+        {% if item.stock_issue %}
+        <div class="alert alert-warning" style="padding: 0.45rem 0.7rem; margin: 0.45rem 0;">
+          {{ item.stock_issue }}
+        </div>
+        {% endif %}
+
+        <div class="cart-item-actions">
+          <form action="/cart/update" method="post" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+            <input type="hidden" name="book_id" value="{{ item.book_id }}">
+            <label for="qty-{{ item.book_id }}" class="sr-only">Quantity</label>
+            <input
+              id="qty-{{ item.book_id }}"
+              type="number"
+              name="quantity"
+              min="1"
+              max="{{ item.book.stock if item.book.stock > 0 else 1 }}"
+              value="{{ item.quantity }}"
+              class="form-control qty-input"
+            >
+            <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+          </form>
+
+          <form action="/cart/remove" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+            <input type="hidden" name="book_id" value="{{ item.book_id }}">
+            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+          </form>
+        </div>
+      </div>
+      <div class="cart-item-subtotal">
+        <span class="book-meta">Subtotal</span>
+        <strong class="price-tag">&#8377;{{ "%.2f"|format(item.subtotal) }}</strong>
+      </div>
+      {% else %}
+      <div class="cart-item-info">
+        <p class="alert alert-warning">{{ item.stock_issue }}</p>
+        <form action="/cart/remove" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <input type="hidden" name="book_id" value="{{ item.book_id }}">
+          <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+        </form>
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  <aside class="summary-card">
+    <h2>Order Summary</h2>
+    <dl class="summary-totals">
+      <dt>Items</dt>
+      <dd>{{ cart_count(request) }}</dd>
+      <dt>Total Payable</dt>
+      <dd class="detail-price" style="font-size: 1.35rem;">&#8377;{{ "%.2f"|format(total_amount) }}</dd>
+    </dl>
+    <p class="book-meta" style="margin-bottom: 1rem;">
+      Payment accepted via Cash on Delivery or UPI (manually confirmed by our store team).
+    </p>
+    {% if has_stock_issues %}
+    <p class="alert alert-warning">Resolve stock warnings above before proceeding.</p>
+    {% else %}
+    <a href="/checkout" class="btn btn-primary" style="width: 100%;">Proceed to Checkout</a>
+    {% endif %}
+  </aside>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>Your cart is currently empty.</p>
+  <a href="/books" class="btn btn-primary">Explore Temple Books</a>
+</div>
+{% endif %}
+{% endblock %}

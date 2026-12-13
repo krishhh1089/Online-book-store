@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title | default("Error") }} — Himalayan Temple Books{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="padding: 2.5rem 1.25rem;">
+  <h1>{{ status_code | default(400) }} — {{ title | default("Something went wrong") }}</h1>
+  <p>{{ message }}</p>
+  <div class="hero-actions" style="justify-content: center; margin-top: 1rem;">
+    <a href="/" class="btn btn-primary">Return Home</a>
+    <a href="/cart" class="btn btn-secondary">View Cart</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Himalayan Temple Books{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-row">
+        <a href="/" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">ॐ</span>
+          <span>
+            <span class="brand-title">Himalayan Temple Books</span>
+            <span class="brand-subtitle">Scriptures, Shrines &amp; Sacred Trails</span>
+          </span>
+        </a>
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="/" class="{% if active_nav == 'home' %}active{% endif %}">Home</a>
+          <a href="/books" class="{% if active_nav == 'books' %}active{% endif %}">Catalogue</a>
+          <a href="/cart" class="{% if active_nav == 'cart' %}active{% endif %}">
+            Cart ({{ cart_count(request) }})
+          </a>
+          <a href="/track" class="{% if active_nav == 'track' %}active{% endif %}">Track Order</a>
+        </nav>
+      </div>
+
+      <form action="/books" method="get" class="header-search" role="search">
+        <input
+          type="search"
+          name="q"
+          value="{{ search_query | default('') }}"
+          placeholder="Search title, author, or temple..."
+          aria-label="Search books by title, author, or temple"
+        >
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      {% for flash in pop_flashes(request) %}
+      <div class="alert alert-{{ flash.category }}" role="status">
+        {{ flash.message }}
+      </div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Himalayan Temple Books</strong> — Religious &amp; Himalayan editions centred on temples.
+      </div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/books">All Books</a>
+        <a href="/books?category=temples">Temples</a>
+        <a href="/books?category=scriptures">Scriptures</a>
+        <a href="/books?category=pilgrimage-guides">Pilgrimage Guides</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

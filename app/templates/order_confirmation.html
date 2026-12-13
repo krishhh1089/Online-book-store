@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed {{ order.order_number }} — Himalayan Temple Books{% endblock %}
+
+{% block content %}
+<div class="panel-card" style="max-width: 760px; margin: 0 auto;">
+  <div class="alert alert-success">
+    <strong>Thank you, {{ order.customer_name }}!</strong> Your order has been placed.
+  </div>
+
+  <h1>Order {{ order.order_number }}</h1>
+  <p class="book-meta">
+    Keep your <strong>order number</strong> and <strong>phone number ({{ order.phone }})</strong>
+    to check delivery progress anytime on the <a href="/track">Track Order</a> page.
+  </p>
+
+  <dl class="detail-specs">
+    <dt>Order Number</dt>
+    <dd><strong>{{ order.order_number }}</strong></dd>
+    <dt>Status</dt>
+    <dd><span class="badge status-badge status-{{ order.status }}">{{ order.status|title }}</span></dd>
+    <dt>Payment Method</dt>
+    <dd>{{ "Cash on Delivery" if order.payment_method == "cod" else "UPI (Manual Verification)" }}</dd>
+    <dt>Total Amount</dt>
+    <dd><strong>&#8377;{{ "%.2f"|format(order.total_amount) }}</strong></dd>
+    <dt>Delivery Address</dt>
+    <dd>{{ order.address }} (PIN: {{ order.pin_code }})</dd>
+  </dl>
+
+  {% if order.payment_method == "upi" and order.status == "placed" %}
+  <div class="upi-box">
+    <h2>UPI Payment Instructions</h2>
+    <p>
+      Please transfer <strong>&#8377;{{ "%.2f"|format(order.total_amount) }}</strong> using your UPI app:
+    </p>
+    <ul>
+      <li><strong>UPI ID:</strong> <code>{{ upi_id }}</code></li>
+      <li><strong>Payee Name:</strong> {{ upi_payee_name }}</li>
+      <li><strong>Payment Note / Reference:</strong> <code>{{ order.order_number }}</code></li>
+    </ul>
+    <p class="book-meta" style="margin-bottom: 0;">
+      Once received, our store administrator will manually confirm payment and update your order status to <strong>Paid</strong>.
+    </p>
+  </div>
+  {% endif %}
+
+  <h2>Items Ordered</h2>
+  <ul class="summary-list">
+    {% for item in order.items %}
+    <li>
+      <span>{{ item.book_title }} &times; {{ item.quantity }} (&#8377;{{ "%.2f"|format(item.unit_price) }} each)</span>
+      <strong>&#8377;{{ "%.2f"|format(item.subtotal) }}</strong>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <div class="hero-actions" style="margin-top: 1.25rem;">
+    <a href="/track" class="btn btn-primary">Track This Order</a>
+    <a href="/books" class="btn btn-secondary">Continue Browsing</a>
+  </div>
+</div>
+{% endblock %}
